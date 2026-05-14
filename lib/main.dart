@@ -9,17 +9,32 @@ import 'screens/home_screen.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Inicializa Hive
-  await Hive.initFlutter();
-  Hive.registerAdapter(UserProfileAdapter());
-  await Hive.openBox<UserProfile>('userProfileBox');
+  // Tratamento blindado para rodar no navegador (Web) sem dar erro de Box já aberta
+  try {
+    await Hive.initFlutter();
+    
+    // Evita registrar o adapter duas vezes no Hot Restart da Web
+    if (!Hive.isAdapterRegistered(0)) {
+      Hive.registerAdapter(UserProfileAdapter());
+    }
+    
+    // Evita abrir a box se ela já estiver aberta na memória do Chrome
+    if (!Hive.isBoxOpen('userProfileBox')) {
+      await Hive.openBox<UserProfile>('userProfileBox');
+    }
+  } catch (e) {
+    debugPrint('Ignorando erro do Hive na Web: $e');
+  }
 
-  // Inicializa Serviços e Migração
   final settingsService = SettingsService();
   await settingsService.init();
-  
-  final migrationService = MigrationService();
-  await migrationService.runMigrationsIfNeeded();
+
+  try {
+    final migrationService = MigrationService();
+    await migrationService.runMigrationsIfNeeded();
+  } catch (e) {
+    debugPrint('Ignorando erro de migração: $e');
+  }
 
   runApp(
     ChangeNotifierProvider(
@@ -38,16 +53,21 @@ class LocalVaultApp extends StatelessWidget {
 
     return MaterialApp(
       title: 'LocalVault',
+      debugShowCheckedModeBanner: false,
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
-        brightness: Brightness.light,
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: Colors.deepPurple,
+          brightness: Brightness.light,
+        ),
       ),
       darkTheme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
-        brightness: Brightness.dark,
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: Colors.deepPurple,
+          brightness: Brightness.dark,
+        ),
       ),
       themeMode: settings.isDarkMode ? ThemeMode.dark : ThemeMode.light,
       home: const HomeScreen(),
     );
   }
-} 
+}

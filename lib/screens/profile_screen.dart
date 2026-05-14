@@ -59,10 +59,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   void _recuperarToken() async {
-    final token = await _storage.getToken();
-    setState(() {
-      _tokenSalvo = token ?? 'Nenhum token encontrado';
-    });
+    try {
+      final token = await _storage.getToken();
+      setState(() {
+        _tokenSalvo = token ?? 'Nenhum token encontrado';
+      });
+    } catch (e) {
+      setState(() {
+        _tokenSalvo = 'Nenhum token encontrado';
+      });
+    }
   }
 
   void _excluirToken() async {
@@ -88,7 +94,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   subtitle: Text('${_perfilAtual!.email}\nPontos: ${_perfilAtual!.pontuacao}'),
                   trailing: IconButton(
                     icon: const Icon(Icons.delete_forever, color: Colors.red),
-                    onPressed: _excluirPerfil, // Botão esquecimento LGPD
+                    onPressed: _excluirPerfil, 
                   ),
                 ),
               )
@@ -116,7 +122,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             if (_tokenSalvo.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.only(top: 16.0),
-                child: Text('Token Recuperado: $_tokenSalvo', style: const TextStyle(color: Colors.green)),
+                child: Text('Token: $_tokenSalvo', style: const TextStyle(color: Colors.green)),
               ),
           ],
         ),

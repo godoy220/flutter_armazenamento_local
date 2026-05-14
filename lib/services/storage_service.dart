@@ -1,27 +1,29 @@
 import 'package:hive/hive.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import '../models/user_profile.dart';
 
 class StorageService {
   final _secureStorage = const FlutterSecureStorage();
   final String _profileBoxName = 'userProfileBox';
 
-  // --- HIVE: Perfil do Usuário ---
-  Future<void> saveProfile(dynamic profile) async {
-    final box = Hive.box(_profileBoxName);
+  Future<void> saveProfile(UserProfile profile) async {
+    if (!Hive.isBoxOpen(_profileBoxName)) return;
+    final box = Hive.box<UserProfile>(_profileBoxName);
     await box.put('current_user', profile);
   }
 
-  dynamic getProfile() {
-    final box = Hive.box(_profileBoxName);
+  UserProfile? getProfile() {
+    if (!Hive.isBoxOpen(_profileBoxName)) return null;
+    final box = Hive.box<UserProfile>(_profileBoxName);
     return box.get('current_user');
   }
 
   Future<void> clearProfile() async {
-    final box = Hive.box(_profileBoxName);
+    if (!Hive.isBoxOpen(_profileBoxName)) return;
+    final box = Hive.box<UserProfile>(_profileBoxName);
     await box.delete('current_user');
   }
 
-  // --- SECURE STORAGE: Token ---
   Future<void> saveToken(String token) async {
     await _secureStorage.write(key: 'auth_token', value: token);
   }
